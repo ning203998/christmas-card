@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>聖誕快樂賀卡</title>
-<meta name="description" content="一張會呼吸的聖誕賀卡：掛滿燈飾的聖誕樹、輪播的祝福語，還可以寫上名字存成圖片送給他。" />
+<meta name="description" content="一張會呼吸的聖誕賀卡：掛滿燈飾的聖誕樹、輪播的祝福語，還可以寫上名字存成圖片送給對方。" />
 <meta property="og:title" content="聖誕快樂賀卡" />
 <meta property="og:description" content="聖誕快樂，給最親愛的你。點開看看這棵會跟著你亮的聖誕樹。" />
 <meta property="og:type" content="website" />
@@ -150,6 +150,10 @@
     border: 1px solid rgba(236,210,154,.32); font-family: inherit; font-size: 13px; letter-spacing: .04em;
   }
   .chips button:hover { border-color: #ecd29a; background: rgba(122,84,32,.4); }
+  .chips button.on {
+    background: linear-gradient(180deg, #e8c476, #c79a3f); color: #2c1e05;
+    border-color: #f3d98f; font-weight: 700;
+  }
   .sheet-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
   .sheet-actions button {
     flex: 1 1 130px; min-height: 48px; border-radius: 999px; cursor: pointer;
@@ -201,7 +205,7 @@
     <h2>聖誕快樂賀卡</h2>
     <div class="sub">A Christmas tree that listens</div>
     <p>這是一張會呼吸的聖誕賀卡。移動手指或滑鼠，樹上的燈會跟著你亮；點一下畫面，裝飾會散開，再慢慢掛回來。</p>
-    <p>打開音樂會有鈴兒響叮噹；開啟麥克風說說話，聲音越大，燈和星星越閃。想送給某個人，點左上角「寫祝福」，寫上名字和心意，再存成賀卡圖片傳給他。</p>
+    <p>打開音樂會有鈴兒響叮噹；開啟麥克風說說話，聲音越大，燈和星星越閃。想送給某個人，點左上角「寫祝福」，寫上名字和心意，再存成賀卡圖片傳給對方。</p>
   </section>
 
   <div class="caption">
@@ -214,12 +218,13 @@
   </div>
 
   <section id="writeSheet" aria-label="寫祝福" hidden>
-    <h2>寫一張給他</h2>
-    <p class="hint">寫上名字和祝福，賀卡會馬上變成他的樣子；完成後存成圖片，就能傳給他。</p>
+    <h2>寫一張送給對方</h2>
+    <p class="hint">選爸爸、媽媽或親愛的，也可以自己寫名字；賀卡會馬上更新，完成後存成圖片就能傳給對方。</p>
     <label for="toInput">送給誰</label>
-    <input id="toInput" type="text" maxlength="16" placeholder="例如：媽媽、寶貝、阿哲" autocomplete="off" />
+    <input id="toInput" type="text" maxlength="16" placeholder="例如：爸爸、媽媽、親愛的" autocomplete="off" />
+    <div class="chips" id="recipientChips" aria-label="快速選擇送給誰"></div>
     <label for="msgInput">祝福的話</label>
-    <textarea id="msgInput" rows="2" maxlength="80" placeholder="寫一句你想對他說的話"></textarea>
+    <textarea id="msgInput" rows="2" maxlength="80" placeholder="寫一句你想說的話"></textarea>
     <div class="chips" id="presetChips"></div>
     <label for="fromInput">你的署名</label>
     <input id="fromInput" type="text" maxlength="16" placeholder="例如：藝甯" autocomplete="off" />
@@ -1116,7 +1121,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3400);
   }
-  setTimeout(function () { showToast("聖誕快樂——點左上角，寫一張送給他"); }, 1000);
+  setTimeout(function () { showToast("聖誕快樂——點左上角，寫一張送給對方"); }, 1000);
 
   /* ---------- 資訊面板 ---------- */
   var infoBtn = document.getElementById("infoBtn");
@@ -1139,6 +1144,27 @@
   var toInput = document.getElementById("toInput");
   var msgInput = document.getElementById("msgInput");
   var fromInput = document.getElementById("fromInput");
+  var recipientChipsEl = document.getElementById("recipientChips");
+  ["爸爸", "媽媽", "親愛的"].forEach(function (name) {
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.textContent = name;
+    chip.setAttribute("aria-pressed", "false");
+    chip.addEventListener("click", function () {
+      toInput.value = name;
+      custom.to = name;
+      syncRecipientChips();
+      applyCustom();
+    });
+    recipientChipsEl.appendChild(chip);
+  });
+  function syncRecipientChips() {
+    Array.prototype.forEach.call(recipientChipsEl.children, function (chip) {
+      var on = chip.textContent === custom.to;
+      chip.classList.toggle("on", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
   var chipsEl = document.getElementById("presetChips");
   PRESETS.forEach(function (text) {
     var chip = document.createElement("button");
@@ -1166,7 +1192,11 @@
     if (writeSheet.hidden) openSheet(); else closeSheet();
   });
   document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
-  toInput.addEventListener("input", function () { custom.to = toInput.value.trim(); applyCustom(); });
+  toInput.addEventListener("input", function () {
+    custom.to = toInput.value.trim();
+    syncRecipientChips();
+    applyCustom();
+  });
   msgInput.addEventListener("input", function () { custom.msg = msgInput.value.trim(); applyCustom(); });
   fromInput.addEventListener("input", function () { custom.from = fromInput.value.trim(); applyCustom(); });
 
@@ -1234,7 +1264,7 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      showToast("賀卡存好了，傳給他吧");
+      showToast("賀卡存好了，傳給對方吧");
       closeSheet();
     }, "image/png");
   });
