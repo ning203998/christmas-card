@@ -150,10 +150,6 @@
     border: 1px solid rgba(236,210,154,.32); font-family: inherit; font-size: 13px; letter-spacing: .04em;
   }
   .chips button:hover { border-color: #ecd29a; background: rgba(122,84,32,.4); }
-  .chips button.on {
-    background: linear-gradient(180deg, #e8c476, #c79a3f); color: #2c1e05;
-    border-color: #f3d98f; font-weight: 700;
-  }
   .sheet-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
   .sheet-actions button {
     flex: 1 1 130px; min-height: 48px; border-radius: 999px; cursor: pointer;
@@ -219,10 +215,9 @@
 
   <section id="writeSheet" aria-label="寫祝福" hidden>
     <h2>寫一張送給對方</h2>
-    <p class="hint">選爸爸、媽媽或親愛的，也可以自己寫名字；賀卡會馬上更新，完成後存成圖片就能傳給對方。</p>
+    <p class="hint">寫上名字和心意，賀卡會馬上更新；完成後存成圖片就能傳給對方。</p>
     <label for="toInput">送給誰</label>
     <input id="toInput" type="text" maxlength="16" placeholder="例如：爸爸、媽媽、親愛的" autocomplete="off" />
-    <div class="chips" id="recipientChips" aria-label="快速選擇送給誰"></div>
     <label for="msgInput">祝福的話</label>
     <textarea id="msgInput" rows="2" maxlength="80" placeholder="寫一句你想說的話"></textarea>
     <div class="chips" id="presetChips"></div>
@@ -1144,27 +1139,6 @@
   var toInput = document.getElementById("toInput");
   var msgInput = document.getElementById("msgInput");
   var fromInput = document.getElementById("fromInput");
-  var recipientChipsEl = document.getElementById("recipientChips");
-  ["爸爸", "媽媽", "親愛的"].forEach(function (name) {
-    var chip = document.createElement("button");
-    chip.type = "button";
-    chip.textContent = name;
-    chip.setAttribute("aria-pressed", "false");
-    chip.addEventListener("click", function () {
-      toInput.value = name;
-      custom.to = name;
-      syncRecipientChips();
-      applyCustom();
-    });
-    recipientChipsEl.appendChild(chip);
-  });
-  function syncRecipientChips() {
-    Array.prototype.forEach.call(recipientChipsEl.children, function (chip) {
-      var on = chip.textContent === custom.to;
-      chip.classList.toggle("on", on);
-      chip.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
   var chipsEl = document.getElementById("presetChips");
   PRESETS.forEach(function (text) {
     var chip = document.createElement("button");
@@ -1194,7 +1168,6 @@
   document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
   toInput.addEventListener("input", function () {
     custom.to = toInput.value.trim();
-    syncRecipientChips();
     applyCustom();
   });
   msgInput.addEventListener("input", function () { custom.msg = msgInput.value.trim(); applyCustom(); });
